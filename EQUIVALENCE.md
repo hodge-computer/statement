@@ -124,7 +124,7 @@ F^p H^k(X^{\mathrm{an}}, \mathbb{C}) \cap \overline{F^q H^k(X^{\mathrm{an}}, \ma
 H_{\mathbb{C}} \;=\; \sum_{\substack{p + q = k \\ p \ge c,\; q \ge c}} \big(H_{\mathbb{C}} \cap H^{p,q}(X^{\mathrm{an}})\big),
 ```
 
-which by Claims 3.1 and 5.1 is literally `HasHodgeConiveau X k c H` (including the degenerate case $`2c > k`$, where the empty sum forces $`H_{\mathbb{C}} = 0`$, hence $`H = 0`$). $`\square`$
+which by Claims 3.1 and 5.1 is literally `HasHodgeConiveau X k c H` (including the degenerate case $`2c > k`$, where the empty sum forces $`H_{\mathbb{C}} = 0`$, hence $`H = 0`$). This last case is formalized in `hasHodgeConiveau_iff_eq_bot_of_lt_two_mul`. $`\square`$
 
 **Claim 6.2 (Geometric coniveau and Grothendieck's GHC).** *`HasGeometricConiveau X k c H` holds if and only if $`H`$ lies in the $`c`$-th geometric coniveau filtration $`N^c H^k(X^{\mathrm{an}}, \mathbb{Q})`$. Consequently, `GeneralizedHodgeConjecture` is equivalent to Grothendieck's amended Generalized Hodge Conjecture (1969).*
 

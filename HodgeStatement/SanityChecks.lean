@@ -15,6 +15,7 @@ non-vacuous and behaves as expected on basic cases:
 * `hasHodgeConiveau_implies`: `HasHodgeConiveau X k c H` implies `IsHodgeSubstructure X k H`,
   `H_ℂ ≤ F^c`, and `H_ℂ ≤ \overline{F^c}`.
 * `hasHodgeConiveau_zero_iff`: `HasHodgeConiveau X k 0 H ↔ IsHodgeSubstructure X k H`.
+* `hasHodgeConiveau_iff_eq_bot_of_lt_two_mul`: only the zero subspace has coniveau `≥ c` if `k < 2 * c`.
 * `hasGeometricConiveau_bot`: the zero subspace `⊥` has geometric coniveau `≥ c` for all `k, c`.
 * Concrete smooth projective varieties: `ℂℙ^N`, the point `ℂℙ^0` (with `zariskiDim = 0`),
   and every Fermat hypersurface `∑ z_i^m = 0` (`m ≥ 1`) in `ℂℙ^N` (`N ≥ 1`), including the
@@ -87,6 +88,13 @@ theorem hasHodgeConiveau_zero_iff {N d : ℕ} (X : SmoothProjectiveVariety N d) 
     (H : Submodule ℚ (BettiQ X.topCat k)) :
     HasHodgeConiveau X k 0 H ↔ IsHodgeSubstructure X k H := by
   simp [HasHodgeConiveau, IsHodgeSubstructure]
+
+/-- In degree `k`, Hodge coniveau above `k / 2` forces the rational subspace to vanish. -/
+theorem hasHodgeConiveau_iff_eq_bot_of_lt_two_mul {N d : ℕ}
+    (X : SmoothProjectiveVariety N d) {k c : ℕ} (hk : k < 2 * c)
+    (H : Submodule ℚ (BettiQ X.topCat k)) : HasHodgeConiveau X k c H ↔ H = ⊥ := by
+  have h (p : Fin (k + 1)) : ¬ (c ≤ p.val ∧ c ≤ k - p.val) := by omega
+  simp [HasHodgeConiveau, h]
 
 /-- The zero subspace `⊥` trivially has geometric coniveau `≥ c` for all `k, c` (via `Z = ∅`). -/
 theorem hasGeometricConiveau_bot {N d : ℕ} (X : SmoothProjectiveVariety N d) (k c : ℕ) :

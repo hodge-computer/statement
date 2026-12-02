@@ -1,3 +1,4 @@
+import Mathlib.Algebra.Algebra.Rat
 import Mathlib.Algebra.Category.Grp.Adjunctions
 import Mathlib.Algebra.Category.Grp.FilteredColimits
 import Mathlib.Algebra.Category.Grp.Limits
@@ -9,6 +10,7 @@ import Mathlib.Basic.Complex.Basic
 import Mathlib.CategoryTheory.Sites.Abelian
 import Mathlib.CategoryTheory.Sites.ConstantSheaf
 import Mathlib.CategoryTheory.Sites.LeftExact
+import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.Topology.Sheaves.Abelian
 
 /-!
@@ -499,6 +501,21 @@ lemma bettiToComplex_apply (X : TopCat.{0}) (k : ℤ) (x : BettiQ X k) :
     bettiToComplex X k x = hypercohomologyMap (constRatToComplexComplexMap X) x :=
   rfl
 
+/-- Extension of coefficients from `ℚ` to `ℂ` is injective on Betti cohomology in every degree. -/
+theorem bettiToComplex_injective (X : TopCat.{0}) (k : ℤ) :
+    Function.Injective (bettiToComplex X k) := by
+  obtain ⟨r, hr⟩ := (Algebra.linearMap ℚ ℂ).exists_leftInverse_of_injective
+    (LinearMap.ker_eq_bot.mpr Rat.cast_injective)
+  let i := AddCommGrpCat.ofHom (Rat.castHom ℂ).toAddMonoidHom
+  have : IsSplitMono i := IsSplitMono.mk'
+    { retraction := AddCommGrpCat.ofHom r.toAddMonoidHom
+      id := by ext q; exact LinearMap.congr_fun hr q }
+  let F := constantSheaf (Opens.grothendieckTopology X) AddCommGrpCat.{0} ⋙
+    CochainComplex.singleFunctor (AbSheaf X) 0 ⋙ DerivedCategory.Q ⋙
+    shiftFunctor (DerivedCategory (AbSheaf X)) k
+  intro x y h
+  exact (cancel_mono (F.map i)).1 h
+
 /-- Complexification of a `ℚ`-subspace of `BettiQ X k` inside `BettiC X k`. -/
 noncomputable def complexify {X : TopCat.{0}} {k : ℤ}
     (H : Submodule ℚ (BettiQ X k)) : Submodule ℂ (BettiC X k) :=
@@ -512,6 +529,19 @@ lemma bettiToComplex_mem_complexify {X : TopCat.{0}} {k : ℤ}
     {H : Submodule ℚ (BettiQ X k)} {x : BettiQ X k} (hx : x ∈ H) :
     bettiToComplex X k x ∈ complexify H :=
   Submodule.subset_span ⟨x, hx, rfl⟩
+
+/-- A rational subspace vanishes exactly when its complexification vanishes. -/
+@[simp] theorem complexify_eq_bot_iff {X : TopCat.{0}} {k : ℤ}
+    (H : Submodule ℚ (BettiQ X k)) : complexify H = ⊥ ↔ H = ⊥ := by
+  constructor
+  · intro h
+    apply eq_bot_iff.mpr
+    intro x hx
+    apply (bettiToComplex_injective X k)
+    rw [map_zero]
+    simpa [h] using bettiToComplex_mem_complexify hx
+  · rintro rfl
+    simp [complexify]
 
 /-- The endomorphism of the degree-`0` constant `ℂ`-sheaf complex induced by complex conjugation. -/
 noncomputable def constComplexConjComplexMap (X : TopCat.{0}) :
